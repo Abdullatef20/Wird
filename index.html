@@ -966,6 +966,12 @@ $("adhF").onchange=()=>{adhS().f=$("adhF").checked?1:0;save()};
 $("adhT").onclick=()=>{if(adhTest&&!adhA.paused){adhStop();return}adhPlay("dhuhr",true)};
 $("adhN").onclick=async()=>{try{const r=await Notification.requestPermission();$("adhMsg").textContent=r==="granted"?"تمام، هيجيلك إشعار وقت كل أذان.":"الإشعارات مقفولة. تقدر تفتحها من إعدادات الموبايل للبرنامج."}catch(e){}drawAdh()};
 drawAdh();adhTick();setInterval(adhTick,1000);
+window.wirdBack=()=>{try{const vis=id=>{const e=$(id);return e&&e.offsetParent!==null?e:null};
+  if($("tf").classList.contains("on")){$("tfx").click();return true}
+  if($("rd").classList.contains("on")){$("rdx").click();return true}
+  if(!$("adhBar").hidden){$("adhStop").click();return true}
+  for(const id of ["wkSetX","tdBack","hfBack","qBack","zdBack","zkBack2","zkBack","mBack","tsBack","wBack"]){const e=vis(id);if(e){e.click();return true}}
+  const t=document.querySelector(".tab.on");if(t&&t.id!=="t-home"){goTab("t-home");scrollTo(0,0);return true}}catch(e){}return false};
 window.wirdAdh={a:adhA,stop:adhStop,at:k=>{adhNext={k,t:Date.now()-500};adhTick()},s:adhS};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)adhTick()});
 
@@ -1385,7 +1391,8 @@ footer{text-align:center}
 </style>
 <style>.inst{display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,#c9805a,#e0a94a);color:#2b1c06;border-radius:20px;padding:10px 12px;margin:10px 0 4px}.inst[hidden]{display:none}.inst img{width:42px;height:42px;border-radius:10px}.inst span{flex:1;display:grid}.inst small{font-size:12px;opacity:.85}.inst #instGo{background:#111a33;color:#e8b04a;min-height:40px;padding:0 16px;border-radius:99px}.inst #instX{background:none;color:#2b1c06;min-height:40px;padding:0 6px}</style>
 <script>
-(()=>{const ok=location.protocol==="https:"&&!/claude\.ai|claudeusercontent/.test(location.hostname);if(!ok)return;
+(()=>{if(/WirdApp/.test(navigator.userAgent)){try{navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister()))}catch(e){}return}
+const ok=location.protocol==="https:"&&!/claude\.ai|claudeusercontent/.test(location.hostname);if(!ok)return;
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 let ev=null;const B=document.getElementById("inst");let hid=false;try{hid=localStorage.getItem("wird.instX")==="1"}catch(e){}
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;if(!hid)B.hidden=false});
