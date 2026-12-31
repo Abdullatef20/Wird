@@ -228,6 +228,7 @@ function render(){
   drawTs();
 }
 const TSZ=["سبحان الله وبحمده", "سبحان الله العظيم", "سبحان الله وبحمده، سبحان الله العظيم", "سبحان الله", "الحمد لله", "الله أكبر", "لا إله إلا الله", "سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر", "لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير", "أستغفر الله", "أستغفر الله وأتوب إليه", "أستغفر الله العظيم الذي لا إله إلا هو الحي القيوم وأتوب إليه", "اللهم صلِّ وسلِّم على سيدنا محمد", "اللهم صلِّ على محمد وعلى آل محمد", "لا حول ولا قوة إلا بالله", "حسبي الله ونعم الوكيل", "لا إله إلا أنت سبحانك إني كنت من الظالمين", "سبحان الله وبحمده، عدد خلقه، ورضا نفسه، وزنة عرشه، ومداد كلماته", "رب اغفر لي وتب عليَّ، إنك أنت التواب الرحيم", "يا حي يا قيوم، برحمتك أستغيث"];
+window.wirdTSZ=TSZ;
 const tsK=()=>{const k=+st.s.dk;return k>=0&&k<TSZ.length?k:0};
 function drawTs(){const e=st.log[iso(new Date())]||{n:0},dz=e.dz||{},k=tsK(),c=dz[k]||0;
   $("tsTxt").textContent=TSZ[k];$("ring").style.setProperty("--p",c?Math.min(100,(c%100||100))+"%":"0%");$("ring").innerHTML=`<span>${ar(c)}<small>مرة</small></span>`;
@@ -696,7 +697,8 @@ body.home #nav{background:#0b1129}
     </select></label>
     <label class="adhc"><input type="checkbox" id="adhF"> استخدم أذان الفجر الخاص لصلاة الفجر</label>
     <label class="adhl">تنبيه قبل الأذان<select id="adhPre"><option value="0">من غير تنبيه</option><option value="5">قبلها بـ ٥ دقايق</option><option value="10">قبلها بـ ١٠ دقايق</option><option value="15">قبلها بـ ١٥ دقيقة</option><option value="20">قبلها بـ ٢٠ دقيقة</option></select></label>
-    <label class="adhc"><input type="checkbox" id="azRem"> ذكّرني بأذكار الصباح والمساء لو لسه مقولتهاش</label>
+    <label class="adhc"><input type="checkbox" id="azRem"> ذكّرني بأذكار الصباح والمساء</label>
+    <label class="adhl">تذكير بالذكر خلال اليوم<select id="dhRem"><option value="0">من غير تذكير</option><option value="1">كل ساعة</option><option value="2">كل ساعتين</option><option value="3">كل ٣ ساعات</option><option value="4">كل ٤ ساعات</option></select></label>
     <div class="row"><button class="btn" id="adhT" type="button">▶ اسمع الأذان</button><button class="btn2" id="adhN" type="button">🔔 فعّل الإشعارات</button></div>
     <p class="msg" id="adhMsg">الأذان بيشتغل طول ما البرنامج مفتوح أو شغال في الخلفية. لو قفلته خالص من قائمة التطبيقات المفتوحة مش هيشتغل.</p>
   </div>
@@ -1077,16 +1079,18 @@ function chime(){try{const C=window.AudioContext||window.webkitAudioContext;if(!
 addEventListener("pointerdown",()=>{try{if(chime.c&&chime.c.state==="suspended")chime.c.resume()}catch(e){}},{capture:true});
 function ntNotify(t){try{if(!("Notification"in window)||Notification.permission!=="granted")return;const o={body:t,icon:"icon-192.png",tag:"wird-rem",dir:"rtl",lang:"ar"};if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification("الورد اليومي",o));else new Notification("الورد اليومي",o)}catch(e){}}
 const remS=()=>X.rem||(X.rem={pre:0,az:1,f:{}});
-function remFire(key,t,act){const R=remS();if(R.f[key])return;R.f[key]=1;const ks=Object.keys(R.f);if(ks.length>60)ks.slice(0,ks.length-60).forEach(k=>delete R.f[k]);save();chime();ntShow(t,act);ntNotify(t)}
+function remFire(key,t,act){const R=remS();if(R.f[key])return;R.f[key]=1;const ks=Object.keys(R.f);if(ks.length>60)ks.slice(0,ks.length-60).forEach(k=>delete R.f[k]);save();if(NAT()&&document.hidden)return;chime();ntShow(t,act);ntNotify(t)}
 function remTick(){try{const R=remS(),p=nextPrayer(),now=Date.now(),td=iso(new Date());
   if(+R.pre&&["fajr","dhuhr","asr","maghrib","isha"].includes(p.nk)){const left=+p.nt-now;if(left>0&&left<=R.pre*60000&&left>R.pre*60000-180000)remFire(td+":pre:"+p.nk,`باقي ${ar(R.pre)} دقايق على أذان ${PN[p.nk]}، اتوضأ واستعد للصلاة`,null)}
   if(R.az){const t=p.t,m=+t.fajr+40*60000,ev=+t.asr+40*60000;
     if(now>=m&&now<+t.dhuhr&&!zDone("الصباح"))remFire(td+":azm","لسه مقولتش أذكار الصباح",()=>{goTab("t-azkar");zView="الصباح";drawZ();scrollTo(0,0)});
-    if(now>=ev&&now<+t.maghrib+60*60000&&!zDone("المساء"))remFire(td+":aze","لسه مقولتش أذكار المساء",()=>{goTab("t-azkar");zView="المساء";drawZ();scrollTo(0,0)})}}catch(e){}}
+    if(now>=ev&&now<+t.maghrib+60*60000&&!zDone("المساء"))remFire(td+":aze","لسه مقولتش أذكار المساء",()=>{goTab("t-azkar");zView="المساء";drawZ();scrollTo(0,0)})}
+  if(+R.dh){const t=p.t,st0=+t.fajr+90*60000,iv=R.dh*3600000;if(now>=st0&&now<+t.isha){const slot=Math.floor((now-st0)/iv);if(now-(st0+slot*iv)<180000){const L=window.wirdTSZ||["سبحان الله وبحمده"],z=L[(slot+new Date().getDate())%L.length];remFire(td+":dh:"+slot,"ذكّر نفسك: "+z,()=>{goTab("t-tasbih");scrollTo(0,0)})}}}}catch(e){}}
 setInterval(remTick,15000);setTimeout(remTick,4000);
 $("adhPre").value=String(remS().pre||0);$("azRem").checked=!!remS().az;
-$("adhPre").onchange=()=>{remS().pre=+$("adhPre").value;save();if(+$("adhPre").value)chime()};
-$("azRem").onchange=()=>{remS().az=$("azRem").checked?1:0;save()};
+$("adhPre").onchange=()=>{remS().pre=+$("adhPre").value;save();if(+$("adhPre").value)chime();natPlan()};
+$("azRem").onchange=()=>{remS().az=$("azRem").checked?1:0;save();natPlan()};
+$("dhRem").value=String(remS().dh||0);$("dhRem").onchange=()=>{remS().dh=+$("dhRem").value;save();natPlan()};
 
 /* ===== home: continue + sunnah ===== */
 function drawSun(){const out=[],now=new Date(),wd=now.getDay();let hd=0;try{hd=+new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric"}).format(now).replace(/\D/g,"")}catch(e){}
@@ -1106,6 +1110,25 @@ $("hmSun").onclick=e=>{const b=e.target.closest("[data-sun]");if(!b)return;const
   if(a==="cont"){const g=wirdLast();if(g!=null)wirdGoAyah(g)}
   if(a==="salawat"){goTab("t-tasbih");if(window.wirdTs)wirdTs(12);scrollTo(0,0)}};
 
+/* ===== native notifications (Android app) ===== */
+function NAT(){return !!(window.WirdNative&&WirdNative.schedule)}
+let natLast="";
+function natPlan(){if(!NAT())return;try{const[n,la,ln]=loc(),R=remS(),S=adhS(),ev=[],now=Date.now(),TS=window.wirdTSZ||["سبحان الله وبحمده"];
+  for(let d=0;d<7;d++){const day=new Date();day.setHours(12,0,0,0);day.setDate(day.getDate()+d);const t=times(day,la,ln,X.pr.m);
+    for(const k of ADH_K){const at=+t[k];
+      if(S.on[k])ev.push({t:at,kind:"adhan",ch:(k==="fajr"&&S.f)?"fajr":S.v,title:`حان الآن موعد أذان ${PN[k]}`,body:`حيّ على الصلاة، حيّ على الفلاح · ${n}`});
+      if(+R.pre)ev.push({t:at-R.pre*60000,kind:"rem",title:`باقي ${ar(R.pre)} دقايق على أذان ${PN[k]}`,body:"اتوضأ واستعد للصلاة"})}
+    if(R.az){ev.push({t:+t.fajr+40*60000,kind:"rem",go:"az-m",title:"أذكار الصباح",body:"حصّن يومك بأذكار الصباح 🌅"});ev.push({t:+t.asr+40*60000,kind:"rem",go:"az-e",title:"أذكار المساء",body:"متنساش أذكار المساء 🌇"})}
+    if(+R.dh){let i=0;for(let x=+t.fajr+90*60000;x<+t.isha;x+=R.dh*3600000){ev.push({t:x,kind:"dhikr",go:"tasbih",title:"ذكر الله",body:TS[(i+++d*3)%TS.length]})}}}
+  const L=ev.filter(e=>e.t>now+20000).sort((a,b)=>a.t-b.t).slice(0,400),j=JSON.stringify(L);
+  if(j!==natLast){natLast=j;WirdNative.schedule(j)}}catch(e){}}
+window.wirdNav=id=>{try{goTab("t-home");drawHome();const b=document.querySelector(`#hmList [data-go="${id}"]`);if(b)b.click()}catch(e){}};
+function natUi(){if(!NAT())return;let stt="granted";try{stt=WirdNative.notifState()}catch(e){}
+  $("adhN").hidden=stt==="granted";$("adhN").textContent="🔔 فعّل إشعارات التطبيق";
+  $("adhMsg").textContent=stt==="granted"?"✓ الإشعارات شغالة: الأذان والتنبيهات هتوصلك حتى لو التطبيق مقفول.":"فعّل الإشعارات عشان الأذان والتذكيرات توصلك حتى لو التطبيق مقفول."}
+if(NAT()){$("adhN").onclick=()=>{try{WirdNative.requestNotif()}catch(e){}setTimeout(natUi,4000)};
+  setTimeout(()=>{natPlan();natUi();try{if(!X.natAsk&&WirdNative.notifState()!=="granted"){X.natAsk=1;save();WirdNative.requestNotif()}}catch(e){}},2500);setInterval(natPlan,10*60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden){natPlan();natUi()}})}
+
 /* adhan */
 const ADH_K=["fajr","dhuhr","asr","maghrib","isha"];
 const adhS=()=>X.adh||(X.adh={on:{fajr:1,dhuhr:1,asr:1,maghrib:1,isha:1},v:"makkah",f:1});
@@ -1121,14 +1144,14 @@ adhA.onended=adhStop;$("adhStop").onclick=adhStop;
 function adhNotify(k){try{if(!("Notification"in window)||Notification.permission!=="granted")return;const o={body:"حيّ على الصلاة، حيّ على الفلاح",icon:"icon-192.png",badge:"icon-192.png",tag:"adhan",renotify:true,dir:"rtl",lang:"ar"};
   if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(`أذان ${PN[k]}`,o));else new Notification(`أذان ${PN[k]}`,o)}catch(e){}}
 function adhTick(){const p=nextPrayer(),now=Date.now();
-  if(adhNext&&now>=adhNext.t){const late=now-adhNext.t,k=adhNext.k;adhNext=null;if(late<180000&&ADH_K.includes(k)&&adhS().on[k]){adhPlay(k,false);adhNotify(k)}}
+  if(adhNext&&now>=adhNext.t){const late=now-adhNext.t,k=adhNext.k;adhNext=null;if(late<180000&&ADH_K.includes(k)&&adhS().on[k]&&!(NAT()&&document.hidden)){adhPlay(k,false);adhNotify(k)}}
   if(!adhNext||adhNext.k!==p.nk)adhNext={k:p.nk,t:+p.nt}}
 function drawAdh(){const S=adhS();$("adhP").innerHTML=ADH_K.map(k=>`<button type="button" data-ak="${k}" class="${S.on[k]?"on":""}" aria-pressed="${!!S.on[k]}">${PN[k]}</button>`).join("");
   $("adhV").value=S.v;$("adhF").checked=!!S.f;
-  const ok="Notification"in window;$("adhN").hidden=!ok||Notification.permission==="granted";}
-$("adhP").onclick=e=>{const b=e.target.closest("[data-ak]");if(!b)return;const S=adhS();S.on[b.dataset.ak]=S.on[b.dataset.ak]?0:1;save();drawAdh()};
-$("adhV").onchange=()=>{adhS().v=$("adhV").value;save();if(adhTest)adhPlay("dhuhr",true)};
-$("adhF").onchange=()=>{adhS().f=$("adhF").checked?1:0;save()};
+  const ok="Notification"in window;$("adhN").hidden=!ok||Notification.permission==="granted";if(window.WirdNative&&WirdNative.schedule)setTimeout(natUi,0)}
+$("adhP").onclick=e=>{const b=e.target.closest("[data-ak]");if(!b)return;const S=adhS();S.on[b.dataset.ak]=S.on[b.dataset.ak]?0:1;save();drawAdh();natPlan()};
+$("adhV").onchange=()=>{adhS().v=$("adhV").value;save();natPlan();if(adhTest)adhPlay("dhuhr",true)};
+$("adhF").onchange=()=>{adhS().f=$("adhF").checked?1:0;save();natPlan()};
 $("adhT").onclick=()=>{if(adhTest&&!adhA.paused){adhStop();return}adhPlay("dhuhr",true)};
 $("adhN").onclick=async()=>{try{const r=await Notification.requestPermission();$("adhMsg").textContent=r==="granted"?"تمام، هيجيلك إشعار وقت كل أذان.":"الإشعارات مقفولة. تقدر تفتحها من إعدادات الموبايل للبرنامج."}catch(e){}drawAdh()};
 drawAdh();adhTick();setInterval(adhTick,1000);
